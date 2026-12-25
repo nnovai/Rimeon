@@ -1,0 +1,66 @@
+{
+  "extra": [
+    [
+      "empty city street no cars",
+      "empty suburban sidewalk",
+      "forest gravel trail",
+      "forest dirt road trees",
+      "empty urban plaza buildings",
+      "sunlit empty country road",
+      "empty park path",
+      "woodland clearing"
+    ],
+    [
+      "full length pedestrian walking dog",
+      "man streetwear city full length portrait",
+      "woman standing on pavement full body",
+      "person walking toward camera street"
+    ],
+    [
+      "Honda Civic parked road",
+      "Volkswagen Golf exterior street",
+      "Hyundai suv outside",
+      "Toyota car in driveway"
+    ],
+    [
+      "mountain bicycle leaning against tree forest",
+      "bicycle on forest trail parked",
+      "touring bicycle in woods",
+      "bicycle against brick wall urban",
+      "commuter bike parked sidewalk",
+      "cyclocross bicycle in nature",
+      "bicycle leaning railing river",
+      "bicycle in grass park"
+    ]
+  ],
+  "hold": [
+    [
+      "wooded hiking footpath",
+      "conifer woods landscape",
+      "empty downtown street no vehicles",
+      "empty pedestrian walkway park",
+      "empty street early morning"
+    ],
+    [
+      "full body man crossing street",
+      "woman walking on pavement full length",
+      "pedestrian in jacket walking alone",
+      "full body person street portrait walking",
+      "woman walking in park full length"
+    ],
+    [
+      "Ford focus parked outside",
+      "Mazda 3 car street",
+      "Nissan car outdoor photo",
+      "Mercedes car on street",
+      "Kia car driving road"
+    ],
+    [
+      "parked bicycle by canal",
+      "hardtail bicycle in woods",
+      "racing bicycle outdoors leaning",
+      "dutch bike parked outside",
+      "bicycle by tree in park"
+    ]
+  ]
+}
