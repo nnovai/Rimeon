@@ -1,0 +1,36 @@
+![Rimeon](rimeon.png)
+
+[English](README.md) · [Deney yöntemi](BENCHMARK.md) · [Testler](test_rimeon.py)
+
+Rimeon, tek fotoğrafa dört etiketten birini verir. İnsan, araba, bisiklet veya arka plan seçer. Fotoğrafta nesnelerin yerini göstermez. Başka bir nesne görse bile bu dört sınıftan birini seçer.
+
+## Linux üzerinde dene
+
+Python 3.12 ile test edildi. Hazır ağırlıklar depoda bulunuyor.
+
+```bash
+git clone https://github.com/nnovai/Rimeon.git
+cd Rimeon
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python infer.py park.png walker.png car.png bike.png
+python -m unittest -v
+python report.py
+```
+
+| ![Park](park.png) | ![Yaya](walker.png) | ![Araba](car.png) | ![Bisiklet](bike.png) |
+|---|---|---|---|
+| Arka plan %89,39 | İnsan %99,55 | Araba %87,70 | Bisiklet %93,92 |
+
+Bu değerler örnek çizimlere verilen model puanlarıdır. Kendi fotoğrafını denemek için `python infer.py fotograf.jpg` çalıştır.
+
+## 194 gerçek fotoğrafta karşılaştırma
+
+![Sınıflara göre yakalama oranları](recall.png)
+
+0.22 sürümü 152, 0.23 sürümü 171 doğru tahmin yaptı. Doğruluk %78,35’ten %88,14’e yükseldi. İnsan yakalama oranı %80’den %77,5’e geriledi. %90 genel doğruluk hedefi henüz aşılmadı.
+
+Tek Xeon çekirdeğinde 0.23 için ortanca süre 2,171 ms, tüm sürecin ortalama tepe belleği 293,26 MiB. Telefon ve Raspberry Pi testleri henüz yapılmadı. Web etiketlerinde hatalar olabilir. Kaynak görüntüler pakete dahil olmadığı için ölçüm kayıtlarından raporu oluşturabilir, ancak aynı fotoğraflarla eğitimi tekrarlayamazsın.
+
+[HTML raporunu](Rimeon-0.23.html) indirip tarayıcıda açabilirsin.

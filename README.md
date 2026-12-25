@@ -1,33 +1,60 @@
-# IRIS 0.23 | CPU photo classification
- 
-IRIS classifies a photo as background, person, car or bicycle. Version 0.23 fine-tunes our 117,300-parameter CNN on 855 photos.
+![Rimeon — CPU image classification](rimeon.png)
 
-## Held-out web photos (194)
+[Türkçe](README.tr.md) · [Test suite](test_rimeon.py) · [Benchmark protocol](BENCHMARK.md) · [HTML report](Rimeon-0.23.html)
 
-| Version | Accuracy | Median CPU latency | Peak process RSS |
-|---|---:|---:|---:|
-| 0.22 | 78.35% | 2.218 ms | 293.25 MiB |
-| 0.23 | 88.14% | 2.171 ms | 293.26 MiB |
+**Rimeon** assigns one label to an image on the CPU. Its four classes are background, person, car and bicycle. The repository includes two trained checkpoints, a small demo and raw measurements from 194 held-out web photos.
 
-Single Xeon core, preprocessed inputs. Timing differences are small. Bicycle recall improved from 36/52 to 49/52, background from 33/51 to 40/51. Person recall fell from 32/40 to 31/40. Web labels are approximate and camera independence is unverified. See [Turkish report](IRIS-0.23.html).
+## Try it locally
 
-## Quick start
-Run inside this directory with Linux Python 3.12. Only use trusted weights.
+Tested on Linux with Python 3.12. No GPU or training data required.
 
-    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-    python infer.py photo.jpg
-    python report.py
+```bash
+git clone https://github.com/nnovai/Rimeon.git
+cd Rimeon
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python infer.py park.png walker.png car.png bike.png
+```
 
-The report is reproducible from bundled raw measurements (a,d for 22 and b,c for 23). Rows in data.json contain filename relative to parent, SHA256, class (background, person, car, bike) and split (0 training, 1 validation, 2 legacy test, 3 new test). Test predictions follow split 3 in list order. Times in ms. Memory in MiB. Run logs list epoch, validation log loss and accuracy.
+| ![Park](park.png) | ![Walker](walker.png) | ![Car](car.png) | ![Bike](bike.png) |
+|:---:|:---:|:---:|:---:|
+| Background | Person | Car | Bicycle |
+| 89.39% | 99.55% | 87.70% | 93.92% |
 
-Photos are web thumbnails, not redistributed. Original URLs were not retained. Without the original images, independent retraining and timing on the identical set are not possible. To repeat using the original data, restore paths per manifest. prep.py documents selection from raw candidates (extra then hold). Training and benchmarks overwrite outputs, so run on a copy.
+These are 0.23 softmax scores on four original illustrations. They demonstrate the command and are excluded from the photo benchmark. Scores are uncalibrated.
 
-    python fit.py
-    taskset -c 0 python bench.py 22 a
-    taskset -c 0 python bench.py 23 b
-    taskset -c 0 python bench.py 23 c
-    taskset -c 0 python bench.py 22 d
-    python report.py
+Run `python infer.py path/to/photo.jpg` with your own image. The CLI prints the Turkish label and scores in this order — arka plan, insan, araba, bisiklet.
 
-A photo-level classifier, not a detector. No frame caching, no mobile measurements. Class 0 was expanded from forest to include empty streets. Never use as a safety system.
-queries.json uses [directory][class ID][second filename number minus 20].
+## What changed in 0.23?
+
+We added 257 photos, including 80 bicycles and 92 backgrounds, then fine-tuned 0.22 for eight epochs. The architecture stayed fixed. Both versions use the same 194 test photos below.
+
+| Metric | 0.22 | 0.23 |
+|---|---:|---:|
+| Correct | 152 / 194 | **171 / 194** |
+| Accuracy | 78.35% | **88.14%** |
+| Median inference | 2.218 ms | 2.171 ms |
+| P95 inference | 4.915 ms | 4.902 ms |
+| Peak process RSS | 293.25 MiB | 293.26 MiB |
+
+![Recall by class for both checkpoints](recall.png)
+
+**Where it fails.** Of 40 person images, 0.23 mislabeled five as bicycles, two as cars and two as background. Seven of 51 backgrounds were called bicycles. Person recall fell by 2.5 percentage points. We missed our overall 90% target.
+
+The timings cover preprocessed tensors on one Xeon core. Small timing differences may reflect system noise. No phone, Raspberry Pi or live video measurements are included.
+
+## Model and tests
+
+OpenCV resizes to 96 × 96 BGR. Four convolution blocks use 16, 32, 48 and 64 channels. The network pools to 2 × 2 and maps 256 features to four logits. We average logits for the original and its mirror before softmax. The model always selects one class, even for unfamiliar subjects. It cannot locate or track individual objects.
+
+```bash
+python -m unittest -v
+python report.py
+```
+
+The tests check split counts and duplicate hashes, reconstruct both confusion matrices, and run both models on the examples. Open the resulting Rimeon-0.23.html locally. [Benchmark notes](BENCHMARK.md) explain which results can be reproduced without the source photos.
+
+## Contributing
+
+For model changes, report per-class errors, input resolution, CPU and thread count. Keep validation and test images separate. The next priority is distinguishing pedestrians from bicycles on unseen street scenes.
