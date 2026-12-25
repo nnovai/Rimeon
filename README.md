@@ -20,7 +20,7 @@ python infer.py park.png walker.png car.png bike.png
 | ![Park](park.png) | ![Walker](walker.png) | ![Car](car.png) | ![Bike](bike.png) |
 |:---:|:---:|:---:|:---:|
 | Background | Person | Car | Bicycle |
-| 89.39% | 99.55% | 87.70% | 93.92% |
+| 98.96% | 99.59% | 82.49% | 97.49% |
 
 These are 0.23 softmax scores on four original illustrations. They demonstrate the command and are excluded from the photo benchmark. Scores are uncalibrated.
 
