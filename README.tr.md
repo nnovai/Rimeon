@@ -21,9 +21,9 @@ python report.py
 
 | ![Park](park.png) | ![Yaya](walker.png) | ![Araba](car.png) | ![Bisiklet](bike.png) |
 |---|---|---|---|
-| Arka plan %98,96 | İnsan %99,59 | Araba %82,49 | Bisiklet %97,49 |
+| Arka plan %95,93 | İnsan %99,79 | Araba %89,48 | Bisiklet %99,97 |
 
-Bu değerler örnek çizimlere verilen model puanlarıdır. Kendi fotoğrafını denemek için `python infer.py fotograf.jpg` çalıştır.
+Bu puanlar yapay zekâyla üretilen dört örneğe aittir. Örnekler 194 fotoğraflık teste dahil edilmedi. Kendi fotoğrafını denemek için `python infer.py fotograf.jpg` çalıştır.
 
 ## 194 gerçek fotoğrafta karşılaştırma
 

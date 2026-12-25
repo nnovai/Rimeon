@@ -20,9 +20,9 @@ python infer.py park.png walker.png car.png bike.png
 | ![Park](park.png) | ![Walker](walker.png) | ![Car](car.png) | ![Bike](bike.png) |
 |:---:|:---:|:---:|:---:|
 | Background | Person | Car | Bicycle |
-| 98.96% | 99.59% | 82.49% | 97.49% |
+| 95.93% | 99.79% | 89.48% | 99.97% |
 
-These are 0.23 softmax scores on four original illustrations. They demonstrate the command and are excluded from the photo benchmark. Scores are uncalibrated.
+These are 0.23 softmax scores on four AI-generated scenes. They demonstrate the command and are excluded from the photo benchmark. Scores are uncalibrated.
 
 Run `python infer.py path/to/photo.jpg` with your own image. The CLI prints the Turkish label and scores in this order — arka plan, insan, araba, bisiklet.
 
