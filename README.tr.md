@@ -1,5 +1,11 @@
 ![Rimeon](rimeon.png)
 
+## 0.26
+
+[Kurulum ve testler](START26.md) · [Türkçe rapor](Rimeon-0.26.html)
+
+Motor tek bir hareketli bölgenin konumunu tahmin eder ve hareket durduğunda bölgeyi kısa süre hatırlar. Ayrılan bölümde 66 yaya karesinin 51’ini yakaladı. 9 negatif karede 3 yanlış alarm verdi. Ölçüm yalnızca karede yaya varlığını değerlendirir.
+
 ## 0.25
 
 [Kurulum ve testler](START25.md) · [Türkçe rapor](Rimeon-0.25.html)

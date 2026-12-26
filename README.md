@@ -1,5 +1,11 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.26
+
+[Build and tests](START26.md) · [Turkish report](Rimeon-0.26.html)
+
+The tracker predicts where one moving region will appear next and briefly remembers it when motion stops. On the held-out segment it found 51 of 66 positive frames and raised 3 false alarms in 9 negative frames. This benchmark measures presence, not identity or box accuracy.
+
 ## 0.25
 
 [Build and tests](START25.md) · [Turkish report](Rimeon-0.25.html)
