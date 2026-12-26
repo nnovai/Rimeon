@@ -1,5 +1,11 @@
 ![Rimeon](rimeon.png)
 
+## 0.24
+
+Deneysel C++ motoru · [Kurulum ve ölçümler](BENCH24.md) · [Türkçe rapor](Rimeon-0.24.html)
+
+0.23 ile aynı 171/194 fotoğraf doğru sınıflandırıldı. Hafıza 384 karede 110 hesaplamayı atladı ve kararlar değişmedi. Elle incelenen 45 video karesinde yalnızca 15 doğru sonuç var. Yaya tespitine uygun değil.
+
 [English](README.md) · [Deney yöntemi](BENCHMARK.md) · [Testler](test_rimeon.py)
 
 Rimeon, tek fotoğrafa dört etiketten birini verir. İnsan, araba, bisiklet veya arka plan seçer. Fotoğrafta nesnelerin yerini göstermez. Başka bir nesne görse bile bu dört sınıftan birini seçer.

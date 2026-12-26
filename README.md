@@ -1,5 +1,11 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.24
+
+Experimental C++ runtime · [Build and measurements](BENCH24.md) · [HTML report in Turkish](Rimeon-0.24.html)
+
+Same 171/194 photo decisions correct as 0.23. Memory skipped 110/384 calls without changing labels. Only 15/45 manually reviewed video frames were correct. This is a whole-image classifier, unsuitable for pedestrian detection.
+
 [Türkçe](README.tr.md) · [Test suite](test_rimeon.py) · [Benchmark protocol](BENCHMARK.md) · [HTML report](Rimeon-0.23.html)
 
 **Rimeon** assigns one label to an image on the CPU. Its four classes are background, person, car and bicycle. The repository includes two trained checkpoints, a small demo and raw measurements from 194 held-out web photos.
