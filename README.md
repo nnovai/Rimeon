@@ -1,5 +1,11 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.25
+
+[Build and tests](START25.md) · [Turkish report](Rimeon-0.25.html)
+
+The C++ retina selects moving regions in a fixed camera stream. It found pedestrians in 11 of 13 positive frames in the final segment, with 3 false alarms in 26 negative frames.
+
 ## 0.24
 
 Experimental C++ runtime · [Build and measurements](BENCH24.md) · [HTML report in Turkish](Rimeon-0.24.html)
@@ -15,8 +21,8 @@ Same 171/194 photo decisions correct as 0.23. Memory skipped 110/384 calls witho
 Tested on Linux with Python 3.12. No GPU or training data required.
 
 ```bash
-git clone https://github.com/nnovai/Rimeon.git
-cd Rimeon
+git clone https://github.com/nnovai/Rimeon-Vision.git
+cd Rimeon-Vision
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu

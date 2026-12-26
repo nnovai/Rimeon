@@ -102,6 +102,7 @@ bool similar(const Frame &x, const Frame &y) {
   return sum <= 2 * int(x.size()) &&
          *max_element(tiles, tiles + 144) <= 12 * 192;
 }
+#ifndef RIMEON_LIBRARY
 int main(int argc, char **argv) {
   bool cache = argc == 3 && string(argv[2]) == "--memory";
   if (argc != 2 && !cache) {
@@ -149,3 +150,4 @@ int main(int argc, char **argv) {
     if (line.find("VmHWM:") == 0)
       cerr << line << endl;
 }
+#endif

@@ -1,5 +1,11 @@
 ![Rimeon](rimeon.png)
 
+## 0.25
+
+[Kurulum ve testler](START25.md) · [Türkçe rapor](Rimeon-0.25.html)
+
+C++ retina motoru sabit kamera görüntüsünde hareketli bölgeleri inceler. Son bölümde yaya bulunan 13 karenin 11’ini yakaladı. Yaya olmayan 26 karede 3 yanlış alarm verdi.
+
 ## 0.24
 
 Deneysel C++ motoru · [Kurulum ve ölçümler](BENCH24.md) · [Türkçe rapor](Rimeon-0.24.html)
@@ -15,8 +21,8 @@ Rimeon, tek fotoğrafa dört etiketten birini verir. İnsan, araba, bisiklet vey
 Python 3.12 ile test edildi. Hazır ağırlıklar depoda bulunuyor.
 
 ```bash
-git clone https://github.com/nnovai/Rimeon.git
-cd Rimeon
+git clone https://github.com/nnovai/Rimeon-Vision.git
+cd Rimeon-Vision
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
