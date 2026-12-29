@@ -1,5 +1,9 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.28 · [Learned spatial attention](START28.md)
+
+Compare both CPU classifiers and see the focus map. The new model uses 20,000 training photos and fits in 468,188 bytes. [0.28 · TR](Rimeon-0.28.html)
+
 ## 0.27 · [Photo training](START27.md)
 
 The updated CNN uses 3,937 source photos. Compare both versions in the offline image lab. [Report in Turkish](Rimeon-0.27.html)

@@ -1,5 +1,9 @@
 ![Rimeon](rimeon.png)
 
+## 0.28 · [Yapay retina](START28.md)
+
+Yeni model 20.000 fotoğrafla eğitildi ve 468.188 bayt yer kaplıyor. Aynı fotoğrafta iki sürümü karşılaştırıp odak haritasını inceleyebilirsin. [0.28 · TR](Rimeon-0.28.html)
+
 ## 0.27 · [Fotoğraf eğitimi](START27.md)
 
 Küçük CNN artık 3.937 kaynak fotoğrafla eğitildi. Eski ve yeni sürümü çevrimdışı fotoğraf testinde karşılaştırabilirsin. [Rapor](Rimeon-0.27.html)

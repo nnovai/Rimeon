@@ -1,0 +1,102 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'">
+<title>Rimeon Vision · Retina 0.28</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101b18;color:#f4ecdc;font:15px/1.55 system-ui;max-width:1140px;padding:0 4vw 45px;--gold:#edcd94;--line:#33473f;--dim:#b0c2b9}header,.row,footer,.label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid var(--line);color:var(--gold);font:25px Georgia}small,.tag{font:600 11px/1.5 system-ui;letter-spacing:1.4px;color:var(--gold);text-transform:uppercase}h1,h2{font:normal 42px/1.1 Georgia;margin:0}h2{font-size:29px;color:var(--gold);margin-top:7px}.lead{margin:32px 0 22px}p{color:var(--dim);margin:8px 0}button{font:inherit;cursor:pointer;color:inherit;background:#1d3029;border:1px solid #496259;padding:9px 15px;border-radius:8px}button:hover,button:focus-visible{border-color:var(--gold)}.primary{color:#15221d;background:var(--gold);font-weight:650;padding:13px 21px}.grid{display:grid;gap:16px;grid-template-columns:1.35fr 1fr}.card{min-width:0;background:#182823;border:1px solid var(--line);border-radius:16px;padding:19px}#stage{height:clamp(250px,46vw,470px);background:#0a1311;border-radius:10px;display:grid;place-items:center;overflow:hidden}canvas{display:block;max-height:100%;max-width:100%;object-fit:contain}#stage{grid-template:100% / 100%}.tools{font-size:13px;margin:14px 0}input{accent-color:var(--gold)}.samples{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.samples button{padding:3px}.samples img{width:100%;height:58px;display:block;object-fit:cover;border-radius:5px}.track{background:#30473d;height:6px;border-radius:5px;margin:4px 0 12px;overflow:hidden}.track i{height:100%;display:block;background:#8bad9e}.first i{background:var(--gold)}.first{color:var(--gold)}.time,#name{font-size:12px;color:var(--dim);overflow-wrap:anywhere}#name{margin:8px 0 0}#results{padding-top:4px}section+section{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.label{font-size:13px}.bars{margin-top:12px}footer{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px;margin-top:22px}#note{font-size:13px}#error{color:#ffb298}details{margin-top:14px;color:var(--dim);font-size:14px}summary{color:var(--gold);cursor:pointer}
+@media(max-width:780px){.grid{grid-template-columns:1fr}h1{font-size:32px}.card{padding:14px}.lead{margin-top:20px}#stage{height:clamp(230px,75vw,405px)}}
+</style>
+<header><span>Rimeon <em>Vision</em></span><small>0.28 &nbsp; / &nbsp; Çevrimdışı</small></header>
+<main>
+<div class="row lead"><div><h1>Model nereye bakıyor?</h1><p>Bir fotoğraf yükle, aynı karede iki sürümü karşılaştır.</p></div>
+<button id="upload" class="primary">Fotoğraf yükle</button><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="file" hidden></div>
+<p id="error" role="alert"></p>
+<div class="grid"><div class="card">
+<div id="stage"><canvas id="photo" aria-label="Yüklenen fotoğraf ve Rimeon'un otomatik odak noktası"></canvas></div>
+<div id="name"></div>
+<div class="row tools"><label><input id="mark" type="checkbox" checked> Odak noktası</label><label><input id="map" type="checkbox"> 6 × 6 ağırlık haritası</label></div>
+<div class="samples" id="samples">
+<button aria-label="Yaya"><img alt="Yaya" src="data:image/webp;base64,@@walker@@"></button>
+<button aria-label="Araba"><img alt="Araba" src="data:image/webp;base64,@@car@@"></button>
+<button aria-label="Bisiklet"><img alt="Bisiklet" src="data:image/webp;base64,@@bike@@"></button>
+<button aria-label="Park"><img alt="Park" src="data:image/webp;base64,@@park@@"></button>
+</div><p id="note">Görseli sürükleyip bırakabilir veya panodan yapıştırabilirsin.</p></div>
+<div class="card" aria-live="polite"><div id="results">Modeller hazırlanıyor…</div><p id="focus"></p></div></div>
+<details open><summary>Nasıl okunur?</summary>
+<p>Altın işaret, 0.28’in en yüksek odak puanını verdiği hücrenin merkezidir. Haritada açık alanlar sınıflandırmaya daha fazla ağırlık verir. İşaret nesne sınırını göstermez. Arka plan tahmininde de bir hücre en yüksek puanı alır.</p>
+<p>Her iki model aynı 96 × 96 görüntüden tek sınıf seçer. Yüzdeler göreli model puanıdır. Süreler bu tarayıcıdaki tek çalıştırmaya aittir. 0.27 fotoğrafı iki yönde, 0.28 tek yönde değerlendirir.</p></details>
+</main><footer><span>Rimeon CNN · 20.000 eğitim fotoğrafı</span><span>Fotoğraflar cihazında kalır.</span></footer>
+<!-- @@license@@ -->
+<script>
+const $=id=>document.getElementById(id),source=document.createElement('canvas'),s=source.getContext('2d');
+const view=$('photo'),ctx=view.getContext('2d'),small=document.createElement('canvas'),c=small.getContext('2d',{willReadFrequently:true});
+small.width=small.height=96;
+const names=['Arka plan','İnsan','Araba','Bisiklet'];
+const bytes=t=>{let a=atob(t),v=new Uint8Array(a.length);for(let i=0;i<v.length;i++)v[i]=a.charCodeAt(i);return v};
+let net,v27,v28,gains,peak,gen=0;
+const percent=v=>'%'+(v*100).toFixed(1).replace('.',',');
+function draw(){
+ if(!gains)return;
+ const w=source.width,h=source.height;
+ view.width=w;view.height=h;ctx.drawImage(source,0,0);
+ if($('map').checked){
+  const max=Math.max(...gains);
+  gains.forEach((v,i)=>{
+   ctx.fillStyle='rgba(7,20,17,'+(.72*(1-v/max))+')';
+   const x=i%6*w/6,y=Math.floor(i/6)*h/6;
+   ctx.fillRect(x,y,w/6,h/6);
+   ctx.strokeStyle='#eed2a253';ctx.lineWidth=Math.max(1,w/950);
+   ctx.strokeRect(x,y,w/6,h/6)
+  })
+ }
+ if($('mark').checked){
+  const x=(peak%6+.5)*w/6,y=(Math.floor(peak/6)+.5)*h/6,r=Math.min(w,h)*.036;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.lineWidth=r*.27;ctx.strokeStyle='#1c291ecc';ctx.stroke();
+  ctx.lineWidth=r*.12;ctx.strokeStyle='#ffe1a7';ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,r*.18,0,Math.PI*2);ctx.fillStyle='#ffe1a7';ctx.fill();
+ }
+}
+function run(model,fn,title){
+ new Uint8Array(net.memory.buffer,net.weights(),467920).set(model.subarray(0,467920));
+ if(model===v28)new Uint8Array(net.memory.buffer,net.retina(),260).set(model.subarray(467920));
+ const t=performance.now(),ptr=fn(),elapsed=performance.now()-t;
+ const z=Array.from(new Float32Array(net.memory.buffer,ptr,4));
+ const e=z.map(v=>Math.exp(v-Math.max(...z))),sum=e.reduce((a,b)=>a+b);
+ if(!Number.isFinite(sum))throw Error('Hesaplama tamamlanamadı.');
+ const order=[0,1,2,3].sort((a,b)=>z[b]-z[a]);
+ return '<section><div class="row"><span class="tag">'+title+'</span><span class="time">'+elapsed.toFixed(1).replace('.',',')+' ms</span></div><h2>'+names[order[0]]+'</h2><div class="bars">'+order.map((i,j)=>'<div class="'+(j?'':'first')+'"><div class="label"><span>'+names[i]+'</span><span>'+percent(e[i]/sum)+'</span></div><div class="track"><i style="width:'+e[i]/sum*100+'%"></i></div></div>').join('')+'</div></section>'
+}
+async function load(src,name){
+ const id=++gen,im=new Image();
+ try{
+  $('error').textContent='';im.src=src;await im.decode();if(id!==gen)return;
+  const k=Math.min(1,2200/Math.max(im.width,im.height));
+  source.width=Math.max(1,Math.round(im.width*k));source.height=Math.max(1,Math.round(im.height*k));
+  s.fillStyle='white';s.fillRect(0,0,source.width,source.height);s.drawImage(im,0,0,source.width,source.height);
+  c.imageSmoothingQuality='high';c.drawImage(source,0,0,96,96);
+  const rgba=c.getImageData(0,0,96,96).data,x=new Uint8Array(net.memory.buffer,net.pixels(),27648);
+  for(let i=0,j=0;i<rgba.length;i+=4){x[j++]=rgba[i+2];x[j++]=rgba[i+1];x[j++]=rgba[i]}
+  const next=run(v28,net.scan,'0.28 · Yapay retina');
+  peak=net.point();gains=Array.from(new Float32Array(net.memory.buffer,net.gains(),36));
+  $('results').innerHTML=next+run(v27,net.infer,'0.27 · Önceki CNN');
+  $('name').textContent=name+' · '+im.width+' × '+im.height;
+  $('focus').textContent='Odak '+(Math.floor(peak/6)+1)+'. satır, '+(peak%6+1)+'. sütun';
+  draw();
+ }catch(e){if(id===gen)$('error').textContent='Görsel işlenemedi. JPG, PNG veya WebP dene.'}
+ finally{if(src.startsWith('blob:'))URL.revokeObjectURL(src)}
+}
+function accept(f){if(f&&/^image\/(png|jpeg|webp|avif)$/.test(f.type))load(URL.createObjectURL(f),f.name);else $('error').textContent='JPG, PNG, AVIF veya WebP seç.'}
+$('mark').onchange=$('map').onchange=draw;
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=e=>{accept(e.target.files[0]);e.target.value=''};
+document.ondragover=e=>e.preventDefault();
+document.ondrop=e=>{e.preventDefault();accept(e.dataTransfer.files[0])};
+document.onpaste=e=>{if(e.clipboardData.files.length)accept(e.clipboardData.files[0])};
+try{
+ net=new WebAssembly.Instance(new WebAssembly.Module(bytes('@@wasm@@'))).exports;
+ v27=bytes('@@v27@@');v28=bytes('@@v28@@');
+ const samples=Array.from($('samples').children);
+ samples.forEach(b=>b.onclick=()=>load(b.firstChild.src,b.firstChild.alt+' örneği'));
+ samples[0].click();
+}catch(e){$('results').textContent='Model yüklenemedi. Dosyayı WebAssembly destekli bir tarayıcıda aç.'}
+</script></html>

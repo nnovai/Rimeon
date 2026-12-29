@@ -1,0 +1,68 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rimeon Vision 0.28 · Deney raporu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101d1a;color:#f6f0df;font:15px/1.6 system-ui,sans-serif;max-width:1090px;padding:0 5vw 65px;--gold:#ecc68c;--muted:#b3c4bb;--line:#364d43;--old:#7f9d91;--panel:#172922}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:24px 0;font:24px Georgia;color:var(--gold)}small,.tag,nav button{font:600 11px/1.5 system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}h1,h2,h3{font:normal clamp(36px,5vw,58px)/1.12 Georgia;margin:12px 0;letter-spacing:-.02em}h2{font-size:30px}h3{font-size:22px}p{color:var(--muted);margin:10px 0}strong,b,a{color:var(--gold)}.lead{margin:44px 0 27px}.lead p{max-width:770px;font-size:17px}.stats,.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.metric,section{padding:clamp(15px,2.6vw,28px);border:1px solid var(--line);background:var(--panel);border-radius:15px}section{margin-top:20px}.metric strong{font:normal clamp(28px,3vw,39px) Georgia;display:block;margin:10px 0}.metric p,.foot{font-size:13px}.metric p{margin:0}nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}nav button{cursor:pointer;padding:9px 13px;background:none;border:1px solid #53685d;border-radius:6px;color:#d8e2dc;letter-spacing:.6px}nav button[aria-pressed=true]{background:var(--gold);color:#11211b;border-color:var(--gold)}button:focus-visible{outline:2px solid white}.scroll{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;font-size:14px;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid var(--line);padding:10px 7px}td:first-child,th:first-child{padding-left:0;text-align:left}th{font-weight:500;color:var(--muted)}.charts{margin:22px 0}.bar{display:grid;grid-template-columns:42px 1fr 84px;gap:10px;align-items:center;margin:6px 0;font-size:14px}.track{background:#294138;height:12px;border-radius:3px;overflow:hidden}.track i{height:100%;display:block;background:var(--old)}.current .track i{background:var(--gold)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}.current{color:var(--gold)}.aside{border-left:3px solid var(--gold);padding-left:14px;margin-top:18px}summary{cursor:pointer;color:var(--gold);margin:15px 0}footer{margin-top:22px;color:var(--muted);font-size:13px}.nospace{margin:0}.split{border-top:1px solid var(--line);margin:22px 0 12px;padding-top:15px}.legend{font-size:13px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;background:var(--old);margin-right:5px;border-radius:50%}.gold{background:var(--gold);margin-left:12px}
+@media(max-width:730px){.stats,.two{grid-template-columns:1fr}.stats{gap:8px}.metric strong{margin:3px 0}.lead{margin-top:28px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:9px 4px}h2{font-size:25px}.lead p{font-size:15px}}
+@media print{body,section,.metric{background:white;color:#15241d}p,small,strong,b,a,.current,th,summary,.tag,footer,.legend,nav button{color:#273c30}section,.metric{break-inside:avoid}body{padding:0}*{print-color-adjust:exact}}
+</style>
+<header><span>Rimeon <em>Vision</em></span><small>0.28 &nbsp; / &nbsp; Deney raporu</small></header>
+<main>
+<div class="lead"><small>Fotoğraf sınıflandırma &nbsp; · &nbsp; C++ &nbsp; · &nbsp; Tek çekirdek</small>
+<h1>Rimeon nereye bakıyor?</h1>
+<p>20.000 fotoğrafla eğitilen küçük CNN, tam karelerde daha çok insanı yakaladı. Buna karşılık daha fazla görüntüye yanlışlıkla insan dedi. Odak seçiminin etkisini görmek için ağırlıkları eşitleyip aynı kareleri tekrar ölçtük.</p></div>
+<div class="stats"><div class="metric"><small>Tam kare doğruluğu</small><strong id="headline"></strong><p>876 VOC fotoğrafı · 0.28</p></div><div class="metric"><small>Medyan hızlanma</small><strong id="ratio"></strong><p>0.27’ye göre · yerel C++</p></div><div class="metric"><small>Model boyutu</small><strong>468,19 KB</strong><p>468.188 bayt · 500 KB altı</p></div></div>
+<section><div class="row"><h2>Doğruluk karşılaştırması</h2><span class="legend"><i class="dot"></i>0.27 <i class="dot gold"></i>0.28</span></div>
+<nav id="tabs" aria-label="Test kümesi"></nav>
+<div aria-live="polite"><p id="desc"></p><div class="charts" id="accuracy"></div>
+<div class="scroll"><table><thead><tr><th>Ölçüm</th><th>0.27</th><th>0.28</th><th>Fark</th></tr></thead><tbody id="body"></tbody></table></div>
+<p id="balance" class="aside"></p>
+<details><summary>Tahminlerin sınıflara dağılımı</summary><p>Satırlar gerçek sınıfı, sütunlar tahmini gösterir.</p><div class="two" id="mat"></div></details></div>
+<p class="foot">Genel doğruluk, tüm fotoğraflar içinde doğru sınıfı ilk sıraya koyanların payıdır. Sınıf satırlarında o sınıfa ait örneklerin kaçının yakalandığı gösterilir. Test kümeleri arasında örtüşme var. Sonuçları tek puanda birleştirmedik.</p>
+</section>
+<section><small>01 &nbsp; / &nbsp; Odak</small><h2>36 hücreden hangisi seçildi?</h2>
+<p>Model, 6 × 6 haritada her hücreye bir ağırlık atar. Tüm hücreler hesaba katılır. En yüksek puanlı hücrenin merkezini, gerçek nesne kutusuyla karşılaştırdık. Bu ölçüm sınıfın doğru tahmin edilmesini gerektirmez.</p>
+<div class="scroll"><table><thead><tr><th>Hedef içeren kareler</th><th>Sabit merkez</th><th>Yapay retina</th><th>Merkezin kaçırdıklarından bulunan</th></tr></thead><tbody id="hit"></tbody></table></div>
+<p id="abl" class="aside"></p><p>Bu deney yalnızca tahmin sırasında odak ağırlıklarını eşitledi. Retina olmadan yeniden eğitilmiş ayrı bir model kullanmadık.</p></section>
+<section><small>02 &nbsp; / &nbsp; İşlem yükü</small><h2>Hız ve bellek</h2><div class="scroll"><table><thead><tr><th>Tek CPU iş parçacığı</th><th>0.27</th><th>0.28</th></tr></thead><tbody id="speed"></tbody></table></div>
+<p>0.27 normal ve aynalanmış görüntüyü ayrı ayrı çalıştırıyor. 0.28 tek geçiş yapıyor. Bu nedenle hızlanmanın tamamını retina mekanizmasına bağlayamayız. RAM farkı birkaç KiB düzeyinde.</p>
+<details><summary>Ölçüm protokolü ve koşular</summary><p>Linux, Intel Xeon Platinum 8573C, aynı C++ çalıştırılabilir dosyası, sabit çekirdek. 876 tam kare üzerinde sıralama 0.27, 0.28, 0.28, 0.27. Her koşudan önce 32 ısınma karesi var. Sürüm başına 1.752 tahmin ölçüldü. Görüntü çözme, 96 × 96 boyutuna küçültme, dosya okuma ve yazma hariç. Her sürümün iki sürecinde okunan en yüksek yerleşik bellek değerlerinin ortalamasını aldık. Bunlar telefon veya Raspberry Pi sonuçları değildir.</p><div id="runs"></div></details></section>
+<section><small>03 &nbsp; / &nbsp; Eğitim</small><h2>20.000 ayrı kaynak fotoğraf</h2>
+<p>0.27’den 3.937 fotoğraf, VOC 2012 arşivinden 11.966 ve COCO’dan 4.097 fotoğraf kullanıldı. Kırpılan ve aynalanan görünümler yeni fotoğraf olarak sayılmadı. 410 doğrulama fotoğrafı ayrıca ayrıldı.</p>
+<div id="counts" class="charts"></div>
+<p>İlk altı evrişim katmanı sabit kaldı. Son iki katman, dört sınıflı karar katmanı ve 65 parametreli odak katmanı birlikte eğitildi. Eğitimde nesne kutuları odak seçimine rehberlik etti. Testte bu kutular modele verilmedi. Bölge testinde önceden kırpılmış görüntüler giriş olarak kullanıldı.</p>
+<details><summary>Yedi turun doğrulama günlüğü</summary><p>Seçim ölçütü tam kare, kırpılmış bölge ve eski fotoğraf doğrulama kayıplarının sırasıyla %55, %30 ve %15 ağırlıklı ortalamasıdır. Başlangıç satırı tek geçişli başlangıç ağını temsil eder.</p><div class="scroll"><table><thead><tr><th>Tur</th><th>Tam kare / 378</th><th>Bölge / 378</th><th>Eski / 32</th><th>Kayıp</th></tr></thead><tbody id="epochs"></tbody></table></div></details>
+</section>
+<section><h2>Sınırlar ve sonraki deney</h2>
+<p>Her kareye tek etiket veriliyor. Odak noktası nesnenin sınırlarını veya sayısını göstermez. Sınıf dağılımı dengesiz ve çok küçük nesnelerin bir bölümü veri hazırlığında elendi. Kaynak özetleri ve görsel benzerlik kontrolleri, benzer sahnelerin tamamını ayıramaz.</p>
+<p>Öncelik, daha fazla zor arka plan örneğiyle yanlış insan alarmlarını azaltmak. Bunu yeni bir test kümesinde insan yakalama oranı ve yanlış alarm sayısını birlikte izleyerek değerlendirmek gerekir.</p></section>
+</main><footer><span>Rimeon Vision · CPU fotoğraf testi</span><span><a href="https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2007/">VOC 2007</a> · <a href="https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2012/">VOC 2012</a> · <a href="https://huggingface.co/datasets/detection-datasets/coco">COCO</a></span></footer>
+<script>
+const data=@@data@@,sets=data.sets, $=id=>document.getElementById(id);
+const f=(x,n=2)=>x.toLocaleString('tr-TR',{maximumFractionDigits:n,minimumFractionDigits:n}),pct=x=>'%'+f(x*100);
+const labels=['Arka plan','İnsan','Araba','Bisiklet'],sum=a=>a.reduce((u,v)=>u+v,0);
+const score=c=>[sum(c.map((r,i)=>r[i])),sum(c.map(sum))], ratio=([a,b])=>a/b, html=v=>'<tr>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const txt={whole:['VOC · Tam kare','876 fotoğraf. Tek hedef sınıfı olan kareler ile arka planlar var. Nesne konumu verilmedi.'],coco:['COCO · Tam kare','489 farklı fotoğraf. Eğitim dışında tutulan COCO parçalarından ayrıldı. Yalnızca 17 bisiklet örneği var.'],crop:['VOC · Bölge','1.107 fotoğraf. Hedefler etiketli kutulara göre önceden kırpıldı. 876 tam kare burada da yer alıyor.'],legacy:['Eski test','194 web fotoğrafı. Bu küme daha önceki sürümlerde de kullanıldı.']};
+const bar=(l,x,t)=>'<div class="bar '+(l==='0.28'?'current':'')+'"><span>'+l+'</span><div class="track"><i style="width:'+100*x+'%"></i></div><span>'+t+'</span></div>';
+function select(k){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===k)));
+ const a=sets[k]['27'],b=sets[k]['28'],pairs=[score(a),score(b)];
+ $('desc').textContent=txt[k][1];
+ $('accuracy').innerHTML=pairs.map((s,i)=>bar(i?'0.28':'0.27',ratio(s),pct(ratio(s)))).join('');
+ const metric=(l,x,y)=>{let d=100*(ratio(y)-ratio(x));return html([l,x.join('/')+' · '+pct(ratio(x)),y.join('/')+' · <b>'+pct(ratio(y))+'</b>',(d>0?'+':'')+f(d)+' puan'])};
+ $('body').innerHTML=metric('Genel doğruluk',...pairs)+labels.map((l,i)=>metric(l,[a[i][i],sum(a[i])],[b[i][i],sum(b[i])])).join('');
+ const fp=m=>sum(m.map(r=>r[1]))-m[1][1];
+ $('balance').textContent='Yanlış insan alarmı 0.27’de '+fp(a)+', 0.28’de '+fp(b)+'. İnsan denilen fotoğraflar içinde gerçek insan etiketli olanların oranı sırasıyla '+pct(a[1][1]/(a[1][1]+fp(a)))+' ve '+pct(b[1][1]/(b[1][1]+fp(b)))+'.';
+ $('mat').innerHTML=[a,b].map((m,i)=>'<div class="scroll"><h3>0.2'+(i+7)+'</h3><table>'+html(['',...labels])+m.map((r,j)=>html([labels[j],...r.map((v,h)=>h===j?'<b>'+v+'</b>':v)])).join('')+'</table></div>').join('');
+}
+for(const [k,v] of Object.entries(txt)){let b=document.createElement('button');b.dataset.key=k;b.textContent=v[0];b.onclick=()=>select(k);$('tabs').appendChild(b)}
+select('whole');
+$('headline').textContent=pct(ratio(score(sets.whole['28'])));
+$('ratio').textContent=f(data.speed[0][0]/data.speed[1][0])+'×';
+$('speed').innerHTML=['Medyan süre','P95 süre','Ortalama tepe RAM'].map((s,i)=>html([s,...data.speed.map(r=>f(r[i],3)+(i===2?' MiB':' ms'))])).join('')+html(['Ağırlık dosyası','467.928 bayt','468.188 bayt']);
+$('runs').textContent='Tepe bellek değerleri '+data.speed.map((r,i)=>'0.2'+(7+i)+' için '+f(r[2]*1024,0)+' KiB').join(', ')+'.';
+$('hit').innerHTML=['whole','coco'].map(k=>{let[n,c,a,o,h]=sets[k].point;return html([txt[k][0],c+'/'+n+' · '+pct(c/n),a+'/'+n+' · '+pct(a/n),h+'/'+o])}).join('');
+$('abl').textContent='VOC tam karelerde tüm hücrelerin ağırlığını eşitleyince '+data.ablation+' doğru, öğrenilen ağırlıklarla '+score(sets.whole['28'])[0]+' doğru elde edildi. Retina '+data.changed+' kararı değiştirdi. '+data.wins+' hatayı düzeltirken aynı sayıda yeni hata üretti.';
+$('counts').innerHTML=labels.map((l,i)=>'<div class="row"><span>'+l+'</span><b>'+f(data.classes[i],0)+'</b></div><div class="track" style="margin:5px 0 12px"><i style="width:'+data.classes[i]/200+'%"></i></div>').join('');
+let best=Math.min(...data.epochs.slice(1).map(e=>e.score));
+$('epochs').innerHTML=data.epochs.map(e=>html([e.epoch===0?'Başlangıç':e.score===best?'<b>'+e.epoch+' · Seçildi</b>':e.epoch,e.whole[1],e.crop[1],e.legacy[1],f(e.score,5)])).join('');
+</script></html>
