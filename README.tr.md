@@ -1,5 +1,9 @@
 ![Rimeon](rimeon.png)
 
+## 0.29 · [Yapay retina V2](START29.md)
+
+Otomatik yakın bakış, yalnızca odak haritası ve eşit ağırlıklı sınıflandırmayı karşılaştır. 468.740 baytlık model 0.28’e göre daha az yanlış insan alarmı verdi, fakat daha fazla insanı kaçırdı. [0.29 · TR](Rimeon-0.29.html)
+
 ## 0.28 · [Yapay retina](START28.md)
 
 Yeni model 20.000 fotoğrafla eğitildi ve 468.188 bayt yer kaplıyor. Aynı fotoğrafta iki sürümü karşılaştırıp odak haritasını inceleyebilirsin. [0.28 · TR](Rimeon-0.28.html)

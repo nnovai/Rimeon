@@ -1,0 +1,80 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rimeon Vision 0.29 · Yapay retina V2</title>
+<style>@@styles@@
+.bar{grid-template-columns:102px 1fr 82px}.meter{height:18px;display:flex;overflow:hidden;margin-top:14px;border-radius:4px}.meter i{background:#629f8e}.meter i+i{background:#ecca8e}.meter i+i+i{background:#c47e64}.ok{color:#9bd3bc}.miss{color:#f0ad92}mark{background:none;color:#d7ceac}.muted{color:var(--muted)}.hero{display:grid;grid-template-columns:1fr 128px;gap:20px;align-items:center}#retina{aspect-ratio:1;display:grid;grid-template-columns:repeat(6,1fr);background:#101d1a;padding:4px;gap:4px;border:1px solid var(--line);border-radius:12px}#retina i{border-radius:3px}li{margin-top:6px}thead th{font-size:13px}details p{font-size:14px}@media(max-width:630px){.hero{grid-template-columns:1fr}#retina{display:none}.bar{grid-template-columns:90px 1fr 70px;font-size:13px}}
+</style>
+<header><span>Rimeon <em>Vision</em></span><small>0.29 &nbsp; / &nbsp; Deney raporu</small></header>
+<main>
+<div class="lead hero"><div><small>Yapay retina V2 &nbsp; · &nbsp; 20.000 eğitim fotoğrafı</small>
+<h1>İkinci bakış ne kazandırdı?</h1><p id="intro"></p></div>
+<div id="retina" title="876 tam karede ilk odak noktalarının dağılımı. Açık hücreler daha sık seçildi."></div></div>
+<div class="stats">
+<div class="metric"><small>Tam kare doğruluğu</small><strong id="main"></strong><p>876 VOC fotoğrafı · V2 açık</p></div>
+<div class="metric"><small>İnsan yakalama</small><strong id="recall"></strong><p id="person"></p></div>
+<div class="metric"><small>Medyan süre</small><strong id="lat"></strong><p>Tek CPU çekirdeği · C++</p></div>
+</div>
+<section><small>01 &nbsp; / &nbsp; Hedefler</small><h2>0.28 ve 0.29 karşılaştırması</h2>
+<div class="scroll"><table><thead><tr><th>Ölçüm</th><th>0.28</th><th>V2 kapalı</th><th>V2 açık</th><th>Hedef</th><th>V2 açık sonucu</th></tr></thead><tbody id="goals"></tbody></table></div>
+<p class="foot">Model boyutu, dağıtıma hazır ağırlıklar ve başlık toplamıdır. 1 KB = 1.000 bayt. Demo iki sürümü, derlenmiş motoru ve dört örnek görseli içerir. Boyutu modelden büyüktür.</p>
+<p id="delta" class="aside"></p>
+</section>
+<section><small>02 &nbsp; / &nbsp; Sınıflandırma</small><h2>Test kümesini seç</h2>
+<nav id="nav" aria-label="Test kümesi"></nav><div aria-live="polite"><p id="desc"></p><div id="plot" class="charts"></div>
+<div class="scroll"><table><thead><tr><th>Ölçüm</th><th>0.28</th><th>V2 kapalı</th><th>Yalnız harita</th><th>V2 açık</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="effect" class="aside"></p><details><summary>Tüm sınıflandırma hataları</summary><p>Satırlar gerçek etiket, sütunlar tahmin. Vurgulanan hücreler doğru tahminlerdir.</p><div id="matrix" class="two"></div></details>
+<h3 class="split">Model kaç kez yaklaştı?</h3>
+<div class="meter" id="views"></div><p id="usage"></p><p id="hit" class="foot"></p></div>
+<p class="foot">Kapalı modda 0.29’un aynı eğitilmiş ağırlıkları ve karar düzeltmeleri kullanılır. Hücreler eşit ağırlıktadır. Yalnız harita modunda odak ağırlıkları devrededir. Açık mod, gerekli gördüğünde ayrıca bir veya iki yüksek ayrıntılı bölge okur. 0.28 kendi eski retinasıyla çalışır.</p></section>
+<section><small>03 &nbsp; / &nbsp; Hız ve bellek</small><h2>Tek çekirdekte işlem maliyeti</h2>
+<div class="scroll"><table><thead><tr><th>Mod</th><th>Medyan</th><th>P95</th><th>Ortalama tepe RAM</th></tr></thead><tbody id="times"></tbody></table></div>
+<p>P95, ölçümlerin %95’inin tamamlandığı süre sınırıdır. İkinci veya üçüncü CNN geçişi gereken fotoğraflar bu değeri etkileyebilir.</p>
+<details><summary>Ham koşular ve ölçüm sınırları</summary>
+<div class="scroll"><table><thead><tr><th>Koşu</th><th>Sürüm</th><th>Medyan</th><th>Tepe bellek</th></tr></thead><tbody id="runs"></tbody></table></div>
+<p>Linux, Intel Xeon Platinum 8573C, paylaşımlı sunucu, tek sabit CPU çekirdeği. Her mod için iki ayrı süreç, her süreçte 32 ısınma ve 876 karıştırılmış kare. Medyan ve P95 için mod başına 1.752 süre birleştirildi. RAM iki VmHWM değerinin ortalaması. Önceki sürüm de bu deneyde yeniden ölçüldü.</p>
+<p>Ölçüm, önceden hazırlanmış piksellerden sınıf kararına kadar geçen süreyi kapsar. JPEG çözme, görüntü ölçekleme ve dosya okuma hariçtir. 0.29 açık moduna ek bir 192 × 192 görünüm hazırlamak gerçek uygulamada ek zaman alır. Bölge seçimi ve ikinci okuma süreye dahildir. Önbellek test sırasında kapalıdır. Telefon veya Raspberry Pi ölçümü yapılmadı.</p></details>
+</section>
+<section><small>04 &nbsp; / &nbsp; Yöntem</small><h2>Bir fotoğraftan tek karara</h2>
+<p>96 × 96 ön izlemeden insan, araba ve bisiklete özel üç odak haritası üretilir. 36 hücrenin puanları özelliklerin ağırlıklarını belirler. İlk iki sınıfın puan farkı küçükse 192 × 192 görünümden 96 × 96 bir alan incelenir. Fark hâlâ küçükse ayrı bir aday seçilir. Aynı CNN her geçişte yeniden kullanılır.</p>
+<p>İsteğe bağlı hafıza, son iki çözünürlüğün tüm baytları eşleştiğinde önceki kararı kullanır. Bu deney fotoğraf sınıflandırmasını ölçüyor. Videoda kişi takibi veya nesne kutusu tespiti ölçülmedi.</p>
+<details><summary>Eğitim ve doğrulama günlüğü</summary>
+<p>0.28’in ağırlıklarından başlayarak aynı 20.000 ana fotoğrafı kullandık. İlk dokuz turda son iki evrişim katmanını ve üç odak haritasını, ardından yedi tur boyunca son dört evrişim katmanını ve karar katmanlarını eğittik. Her turda ek 5.400 kırpım kullanıldı. Kırpımlar ayrı kaynak sayılmadı.</p>
+<p id="cal"></p><div class="scroll"><table><thead><tr><th>Aşama</th><th>Tur</th><th>Tam kare / 378</th><th>Bölge / 378</th><th>Eski / 32</th><th>Seçim kaybı</th></tr></thead><tbody id="log"></tbody></table></div></details>
+<p class="aside">İlk denemenin eski testlerdeki sonuçlarını gördükten sonra eğitimi genişlettik. Bu nedenle yeni 438 fotoğraf genelleme için özellikle önemlidir. VOC tam kareleri ile VOC bölgeleri aynı kaynakları kısmen paylaşır. Kümelerin sonuçları toplanamaz.</p>
+<p class="foot">Görüntülerdeki sınıf dağılımı gerçek kullanım ortamına göre değişebilir. Bir kare için tek sınıf üretilir. “Yanlış insan alarmı”, gerçek etiketi başka bir sınıfken insan tahmini verilen kare demektir. Sonuçlar güvenlik açısından kritik kullanım onayı değildir.</p></section>
+</main>
+<footer><span>Rimeon Vision · Yerel ölçümler</span><span><a href="https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2007/">VOC 2007</a> · <a href="https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2012/">VOC 2012</a> · <a href="https://huggingface.co/datasets/detection-datasets/coco">COCO</a></span></footer>
+<script>
+const d=@@data@@,$=id=>document.getElementById(id),f=(x,n=2)=>x.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}),pct=x=>'%'+f(100*x),sum=a=>a.reduce((s,x)=>s+x,0);
+const modes=['28','off','map','on'],main=['28','off','on'],names={'28':'0.28',off:'V2 kapalı',map:'Yalnız harita',on:'V2 açık'},classes=['Arka plan','İnsan','Araba','Bisiklet'];
+const desc={whole:['VOC · 876','Ana testteki 876 tam kare. Model nesnenin konumunu bilmiyor.'],fresh:['Yeni · 438','Ayrı bir COCO parçasından, daha önce değerlendirmede kullanılmayan 438 tam kare. 180 arka plan, 180 insan, 68 araba ve 10 bisiklet.'],coco:['COCO · 489','0.28 ile ortak 489 tam kare. Sadece 17 bisiklet örneği içeriyor.'],crop:['Bölge · 1.107','1.107 fotoğraf. Hedefli örneklerde etiketli bölge önceden kırpıldı. 876 tam karenin kaynakları da burada.'],legacy:['Eski · 194','Önceki sürümlerde de kullanılan web fotoğrafları.']};
+const tr=r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+function stats(m){
+ const total=sum(m.map(sum)),n=sum(m.map((r,i)=>r[i])),pos=sum(m[1]),tp=m[1][1],fp=sum(m.map(r=>r[1]))-tp;
+ return {n,total,acc:n/total,pos,tp,fp,rec:tp/pos,prec:tp/(tp+fp)}
+}
+const S=d.sets.whole,A=stats(S.on),P=stats(S['28']);
+$('main').textContent=pct(A.acc);$('recall').textContent=pct(A.rec);$('person').textContent=A.pos+' insan örneğinin '+A.tp+' tanesi';$('lat').textContent=f(d.time.on[0],3)+' ms';
+$('intro').textContent='Tam karelerde doğru tahmin sayısı 0.28’de '+P.n+', V2 açıkken '+A.n+'. Yanlış insan alarmı sayısı '+P.fp+' iken '+A.fp+' oldu.';
+$('retina').innerHTML=d.heat.map(n=>'<i style="background:rgba(237,202,140,'+(.07+.93*n/Math.max(...d.heat))+')"></i>').join('');
+const g=(label,val,goal,yes)=>tr([label,...main.map(k=>val(k,stats(S[k]))),goal,yes?'<span class="ok">Ulaşıldı</span>':'<span class="miss">Ulaşılmadı</span>']);
+$('goals').innerHTML=g('Doğruluk',(k,v)=>pct(v.acc),'≥ %75',A.acc>=.75)+g('İnsan yakalama',(k,v)=>pct(v.rec),'≥ %85',A.rec>=.85)+g('Yanlış insan alarmı',(k,v)=>v.fp,'< 70',A.fp<70)+g('Medyan süre',k=>f(d.time[k][0],3)+' ms','< 1,5 ms',d.time.on[0]<1.5)+g('Model boyutu',k=>k==='28'?'468,19 KB':'468,74 KB','< 500 KB',true);
+$('delta').textContent='İnsan tahminlerinin doğruluk payı 0.28’de '+pct(P.prec)+', V2 açıkken '+pct(A.prec)+'. Kaçırılan insan sayısı ise '+(P.pos-P.tp)+' ve '+(A.pos-A.tp)+'.';
+function select(key){
+ const r=d.sets[key];for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+ $('desc').textContent=desc[key][1];
+ $('plot').innerHTML=modes.map(k=>{const v=stats(r[k]);return '<div class="bar '+(k==='on'?'current':'')+'"><span>'+names[k]+'</span><div class="track"><i style="width:'+v.acc*100+'%"></i></div><span>'+pct(v.acc)+'</span></div>'}).join('');
+ const line=(l,func)=>tr([l,...modes.map(k=>func(stats(r[k]),r[k]))]);
+ $('metrics').innerHTML=line('Doğru / toplam',v=>v.n+'/'+v.total)+line('Doğruluk',v=>pct(v.acc))+classes.map((l,i)=>line(l+' yakalama',(v,m)=>pct(m[i][i]/sum(m[i])))).join('')+line('Yanlış insan alarmı',v=>v.fp+'/'+(v.total-v.pos))+line('İnsan kesinliği',v=>pct(v.prec));
+ $('effect').textContent='Aynı 0.29 ağırlıklarıyla V2 açılınca '+r.changed+' karar değişti. '+r.won+' hata düzeldi, '+r.lost+' doğru tahmin bozuldu.';
+ $('matrix').innerHTML=modes.map(k=>'<div class="scroll"><h3>'+names[k]+'</h3><table>'+tr(['',...classes])+r[k].map((v,i)=>tr([classes[i],...v.map((x,j)=>i===j?'<b>'+x+'</b>':x)])).join('')+'</table></div>').join('');
+ $('views').innerHTML=r.views.map(n=>'<i style="width:'+100*n/sum(r.views)+'%"></i>').join('');
+ $('usage').textContent='Ek bakış yok · '+r.views[0]+'　 Bir bölge · '+r.views[1]+'　 İki bölge · '+r.views[2]+'. Fotoğraf başına ortalama '+f(1+(r.views[1]+2*r.views[2])/sum(r.views))+' CNN geçişi.';
+ $('hit').textContent=r.focus?'Hedef içeren '+r.focus[0]+' karede ilk odak noktası '+r.focus[1]+' kez etiketli nesnenin içine düştü. Sabit merkez '+r.focus[2]+' kez isabet etti. Bu ölçüm, sınıfın doğru tahmin edilmesini gerektirmez.':'Bu testte odak noktasının konumu değerlendirilmedi.';
+}
+for(const k of Object.keys(desc)){const b=document.createElement('button');b.textContent=desc[k][0];b.dataset.key=k;b.onclick=()=>select(k);$('nav').appendChild(b)}
+select('whole');
+$('times').innerHTML=main.map(k=>tr([names[k],...d.time[k].map((v,i)=>f(v,3)+(i===2?' MiB':' ms'))])).join('');
+$('runs').innerHTML=d.runs.map(([k,ms,ram],i)=>tr([i+1,names[k],f(ms,3)+' ms',ram+' KiB'])).join('');
+$('cal').textContent='Seçim kaybı, tam kare, bölge ve eski fotoğraf doğrulama kayıplarının %65, %25 ve %10 ağırlıklı ortalaması. Ek bakış eşikleri 378 doğrulama karesinde seçildi. İlk eşik '+f(d.cal.params[4])+', ikinci eşik '+f(d.cal.params[6])+'.';
+$('log').innerHTML=[d.stage,d.log].map((list,i)=>list.map(r=>tr([i+1,r.loss===Math.min(...list.map(q=>q.loss))?'<b>'+r.epoch+' ✓</b>':r.epoch,r.whole[1],r.crop[1],r.legacy[1],f(r.loss,5)])).join('')).join('');
+</script></html>

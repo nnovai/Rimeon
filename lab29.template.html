@@ -1,0 +1,154 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'">
+<title>Rimeon Vision · Retina V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#101b19;color:#f3eddd;font:15px/1.55 system-ui,sans-serif;max-width:1190px;padding:0 4vw 42px;--gold:#edcc91;--muted:#b4c2bc;--line:#354b43;--mint:#91cbb9}
+header,.row,footer,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);font:26px Georgia;padding:22px 0;color:var(--gold)}.status,small,.tag{font:600 11px/1.55 system-ui;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold)}.status{color:var(--mint)}h1,h2{font:normal clamp(34px,4.5vw,49px)/1.14 Georgia;letter-spacing:-.02em;margin:0}h2{font-size:32px;margin:6px 0;color:var(--gold)}p{color:var(--muted);margin:6px 0}.intro{margin:28px 0 18px}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:17px}.card{background:#182924;border:1px solid var(--line);padding:20px;border-radius:16px;min-width:0}button{border:1px solid var(--line);border-radius:8px;background:#1c302a;color:inherit;padding:9px 13px;font:inherit;cursor:pointer}button:focus-visible,button:hover{outline:1px solid var(--gold)}.primary{background:var(--gold);color:#14231f;font-weight:650;padding:13px 18px}
+#stage{display:grid;place-items:center;grid-template:100% / 100%;height:clamp(280px,42vw,475px);background:#0c1512;border-radius:9px;overflow:hidden}canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0}.thumbs button{padding:3px}.thumbs img{height:57px;width:100%;border-radius:5px;object-fit:cover;display:block}.tools{display:flex;gap:12px;flex-wrap:wrap}label{cursor:pointer}input{accent-color:var(--gold)}.hint,.tools,.value,footer{font-size:13px;color:var(--muted)}#name{overflow-wrap:anywhere;font-size:12px;margin:9px 0 12px}.tabs{display:grid;grid-template-columns:repeat(2,1fr);padding:4px;gap:3px;background:#101e1a;border-radius:10px;margin:10px 0 18px}.tabs button{padding:9px 1px;font-size:13px;background:none;border:none}.tabs [aria-pressed=true]{background:#364c40;color:var(--gold)}.bar{margin:10px 0 12px;font-size:14px}.track{height:6px;border-radius:5px;overflow:hidden;background:#31473f;margin-top:3px}.track i{background:#79ac99;height:100%;display:block}.best{color:var(--gold)}.best i{background:var(--gold)}.divider{height:1px;background:var(--line);margin:18px 0}.pair{flex-wrap:nowrap;font-size:14px;margin-top:8px}.pair span{flex:1}.pair b{color:var(--gold);font-weight:500}#focus{border-left:2px solid var(--mint);padding-left:11px;margin:15px 0;font-size:14px}footer{border-top:1px solid var(--line);margin-top:22px;padding-top:14px}details{margin-top:18px;font-size:14px;color:var(--muted)}summary{cursor:pointer;color:var(--gold)}#error{color:#ffb196}.link{font-size:13px;color:var(--gold);padding:5px 9px}#cache{margin:6px 0 0}.tag{letter-spacing:1px}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.intro{margin:20px 0 14px}#stage{height:clamp(220px,69vw,385px)}header{font-size:22px}.tabs button,.pair,.value{font-size:12px}.status{font-size:10px}.thumbs img{height:50px}h2{font-size:27px}}
+</style>
+<header><span>Rimeon <em>Vision</em></span><span class="status">0.29 &nbsp; / &nbsp; Çevrimdışı</span></header>
+<main>
+<div class="row intro"><div><h1>Yapay retina V2</h1><p>Bir fotoğraf seç ve modelin hangi bölgeye yaklaştığını gör.</p></div><button id="upload" class="primary">Fotoğraf yükle</button><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden id="file"></div>
+<p role="alert" id="error"></p>
+<div class="grid"><div class="card">
+<div id="stage"><canvas id="photo" aria-label="Görsel ve otomatik odak işaretleri"></canvas></div>
+<p id="name"></p>
+<div class="tools"><label><input id="mark" type="checkbox" checked> Odak noktası</label><label><input type="checkbox" id="map"> Ağırlık haritası</label><label><input type="checkbox" checked id="boxes"> İncelenen alanlar</label></div>
+<div class="row" style="margin-top:10px"><button type="button" class="link" id="force">İki alanı da incele</button><span id="forced" class="hint"></span></div>
+<div class="thumbs" id="samples">
+<button aria-label="Yaya"><img alt="Yaya" src="data:image/webp;base64,@@walker@@"></button>
+<button aria-label="Araba"><img alt="Araba" src="data:image/webp;base64,@@car@@"></button>
+<button aria-label="Bisiklet"><img alt="Bisiklet" src="data:image/webp;base64,@@bike@@"></button>
+<button aria-label="Park"><img alt="Park" src="data:image/webp;base64,@@park@@"></button>
+</div>
+<p class="hint">Fotoğrafı sürükleyip bırakabilir veya panodan yapıştırabilirsin. Altın çerçeve ilk, yeşil çerçeve ikinci yakın bakışı gösterir. Kareler nesne sınırı değildir.</p>
+</div>
+<div class="card"><div class="row"><small>Model seçimi</small><button id="again" class="link">Yeniden ölç</button></div>
+<div class="tabs" id="tabs"><button data-v="on" aria-pressed="true">V2 açık</button><button data-v="off" aria-pressed="false">V2 kapalı</button><button data-v="map" aria-pressed="false">Yalnız harita</button><button data-v="old" aria-pressed="false">0.28</button></div>
+<div id="result" aria-live="polite"><div class="row"><h2 id="answer">Hazırlanıyor…</h2><span id="time" class="value"></span></div><div id="bars"></div><p id="focus"></p></div>
+<div class="divider"></div>
+<small>Bu görüntüde dört sonuç</small><div id="compare"></div>
+<div class="divider"></div><div class="row"><label class="hint"><input type="checkbox" id="memo" checked> Son görüntüyü hatırla</label></div>
+<p id="cache" class="hint"></p></div></div>
+<details open><summary>Sonucu nasıl okumalıyım?</summary><p>V2, 96 × 96 pikselde üç nesne sınıfının odak puanlarını çıkarır. İlk iki sınıf birbirine yakınsa yüksek çözünürlüklü görünümden bir veya iki bölge okur. Arka plan dahil her durumda en yüksek odak puanı olan bir hücre bulunur. V2 kapalıyken aynı 0.29 modelinin hücreleri eşit ağırlık alır ve yakın bakış yapılmaz.</p>
+<p>Yüzdeler dört etiket arasındaki göreli puanlardır. Sınıflandırıcı kişi kimliği, kesin nesne konumu veya sayı vermez. Yalnız harita seçeneğinde ağırlıklar etkin kalır ve ek bölge okuması yapılmaz. İki alanı da incele düğmesi V2’yi iki kez yakın bakmaya zorlar. Bu deney, otomatik test ölçümlerine dahil değildir. Süreler bu tarayıcıdaki tek çalıştırmaya aittir. Yeniden ölç düğmesi önbelleği atlar.</p></details>
+</main><footer><span>Rimeon CNN &nbsp; / &nbsp; 0.29</span><span>Görüntü cihazında kalır.</span></footer>
+<!-- @@license@@ -->
+<script>
+const $=id=>document.getElementById(id),source=document.createElement('canvas'),s=source.getContext('2d');
+const view=$('photo'),ctx=view.getContext('2d'),small=document.createElement('canvas'),c=small.getContext('2d',{willReadFrequently:true});
+const names=['Arka plan','İnsan','Araba','Bisiklet'],tags={on:'0.29 · V2 açık',off:'0.29 · V2 kapalı',map:'Yalnız harita',old:'0.28'};
+const bytes=t=>{let a=atob(t),v=new Uint8Array(a.length);for(let i=0;i<v.length;i++)v[i]=a.charCodeAt(i);return v};
+let net,v29,v28,last=null,result=null,gen=0,mode='on',forced=false;
+const percent=v=>'%'+(v*100).toFixed(1).replace('.',',');
+function draw(){
+ if(!result)return;
+ const w=source.width,h=source.height;
+ view.width=w;view.height=h;ctx.drawImage(source,0,0);
+ if(mode==='off')return;
+ const {heat,peak,reads,second}=result[mode];
+ if($('map').checked){
+  const max=Math.max(...heat);
+  heat.forEach((v,i)=>{
+   ctx.fillStyle='rgba(6,17,14,'+(.72*(1-v/max))+')';
+   const x=i%6*w/6,y=Math.floor(i/6)*h/6;
+   ctx.fillRect(x,y,w/6,h/6);
+   ctx.strokeStyle='#eed2a253';ctx.lineWidth=Math.max(1,w/950);
+   ctx.strokeRect(x,y,w/6,h/6)
+  })
+ }
+ const r=Math.min(w,h)*.032,offset=i=>Math.max(0,Math.min(96,i*32-32))/192;
+ for(let j=0;j<Math.max(1,reads);j++){
+  const k=j?second:peak,x=(k%6+.5)*w/6,y=(Math.floor(k/6)+.5)*h/6;
+  const color=j?'#9dffe0':'#ffda94';
+  ctx.shadowColor='#0b130e';ctx.shadowBlur=r*.2;ctx.strokeStyle=color;ctx.fillStyle=color;
+  if($('boxes').checked&&j<reads){
+   ctx.lineWidth=r*.1;
+   ctx.strokeRect(offset(k%6)*w,offset(Math.floor(k/6))*h,w/2,h/2)
+  }
+  if($('mark').checked){
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.lineWidth=r*.12;ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,r*.2,0,Math.PI*2);ctx.fill()
+  }
+ }
+}
+function show(){
+ if(!result)return;
+ const r=result[mode];
+ $('answer').textContent=names[r.order[0]];
+ $('time').textContent=r.ms.toFixed(1).replace('.',',')+' ms';
+ $('bars').innerHTML=r.order.map((i,j)=>'<div class="bar '+(j?'':'best')+'"><div class="row"><span>'+names[i]+'</span><span>'+percent(r.p[i])+'</span></div><div class="track"><i style="width:'+r.p[i]*100+'%"></i></div></div>').join('');
+ const msg=forced&&mode==='on'?'Manuel deneme için iki aday bölge de okundu.':mode==='off'?'Odak ve ek bölge okuma kapalı.':mode==='map'?'Odak haritası etkin. Bölge okuma kapalı.':mode==='old'?'İlk nesil retina, tek geçiş.':r.reads===2?'İki farklı bölge ayrıntılı incelendi.':r.reads===1?'Bir bölge ayrıntılı incelendi.':'Puan farkı yeterli olduğu için ek bölge okunmadı.';
+ $('focus').textContent=msg+(r.p[r.order[0]]-r.p[r.order[1]]<.15?' İlk iki sınıf birbirine yakın.':'');
+ $('compare').innerHTML=Object.keys(tags).map(k=>'<div class="pair"><span>'+tags[k]+'</span><b>'+names[result[k].order[0]]+'</b><span style="text-align:right">'+percent(result[k].p[result[k].order[0]])+'</span></div>').join('');
+ for(const el of $('tabs').children)el.setAttribute('aria-pressed',String(el.dataset.v===mode));
+ for(const k of ['map','mark','boxes'])$(k).disabled=mode==='off'||(mode!=='on'&&k==='boxes');
+ draw()
+}
+function evalNet(fn,version){
+ const start=performance.now(),ptr=fn(),ms=performance.now()-start;
+ const z=Array.from(new Float32Array(net.memory.buffer,ptr,4)),e=z.map(v=>Math.exp(v-Math.max(...z))),total=e.reduce((a,b)=>a+b);
+ if(!Number.isFinite(total))throw Error('Model puanları okunamadı.');
+ const order=[0,1,2,3].sort((a,b)=>z[b]-z[a]),p=e.map(v=>v/total);
+ const [peak,second,reads]=version==='old'?[net.point(),-1,0]:Array.from(new Int32Array(net.memory.buffer,net.info(),3));
+ const heat=Array.from(new Float32Array(net.memory.buffer,version==='old'?net.gains():net.heat(),36));
+ return {p,order,ms,peak,second,reads,heat}
+}
+function pixels(n){
+ small.width=small.height=n;c.imageSmoothingQuality='high';c.drawImage(source,0,0,n,n);
+ const rgba=c.getImageData(0,0,n,n).data,x=new Uint8Array(n*n*3);
+ for(let i=0,j=0;i<rgba.length;i+=4){x[j++]=rgba[i+2];x[j++]=rgba[i+1];x[j++]=rgba[i]}
+ return x
+}
+function calculate(force=false,manual=false){
+ forced=manual;
+ $('force').textContent=manual?'Otomatiğe dön':'İki alanı da incele';
+ $('forced').textContent=manual?'Manuel deneme':'Otomatik karar';
+ const lo=pixels(96),hi=pixels(192),memory=$('memo').checked;
+ const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+ if(memory&&!force&&last&&same(last.lo,lo)&&same(last.hi,hi)){
+  result=last.result;$('cache').textContent='İki görünüm de aynı. Son sonuç kullanıldı. Süreler ilk ölçüme ait.';show();return;
+ }
+ const put=(addr,x)=>new Uint8Array(net.memory.buffer,addr,x.length).set(x);
+ put(net.pixels(),lo);put(net.hiRes(),hi);
+ put(net.weights(),v29.subarray(0,467920));
+ put(net.head(),v29.subarray(467920,468700));
+ put(net.options(),v29.subarray(468700));
+ const on=evalNet(()=>net.scan29(manual?3:2),'on'),off=evalNet(()=>net.scan29(0),'off'),map=evalNet(()=>net.scan29(1),'map');
+ put(net.weights(),v28.subarray(0,467920));put(net.retina(),v28.subarray(467920));
+ const old=evalNet(net.scan,'old');
+ result={on,off,map,old};last=memory&&!manual?{lo,hi,result}:null;
+ $('cache').textContent=manual?'Manuel deneme önbelleğe alınmadı.':memory?'Yeni hesaplama. Yalnızca son giriş bellekte.':'Yeni hesaplama. Önbellek kapalı.';
+ show()
+}
+async function load(src,name){
+ const id=++gen,im=new Image();
+ try{
+  $('error').textContent='';im.src=src;await im.decode();if(id!==gen)return;
+  const k=Math.min(1,2560/Math.max(im.width,im.height));
+  source.width=Math.max(1,Math.round(im.width*k));source.height=Math.max(1,Math.round(im.height*k));
+  s.fillStyle='white';s.fillRect(0,0,source.width,source.height);s.drawImage(im,0,0,source.width,source.height);
+  calculate();$('name').textContent=name+' · '+im.width+' × '+im.height;
+ }catch(e){if(id===gen)$('error').textContent='Görsel işlenemedi. JPG, PNG veya WebP dene.'}
+ finally{if(src.startsWith('blob:'))URL.revokeObjectURL(src)}
+}
+function accept(f){if(f&&/^image\/(png|jpeg|webp|avif)$/.test(f.type))load(URL.createObjectURL(f),f.name);else $('error').textContent='JPG, PNG, AVIF veya WebP seç.'}
+for(const el of $('tabs').children)el.onclick=()=>{mode=el.dataset.v;show()};
+$('again').onclick=()=>{if(result)calculate(true,forced)};
+$('force').onclick=()=>{if(result){mode='on';$('boxes').checked=true;calculate(true,!forced)}};
+$('memo').onchange=()=>{last=null;$('cache').textContent=$('memo').checked?'Bir sonraki hesaplama saklanacak.':'Önbellek temizlendi.'};
+$('map').onchange=$('mark').onchange=$('boxes').onchange=draw;
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=e=>{accept(e.target.files[0]);e.target.value=''};
+document.ondragover=e=>e.preventDefault();
+document.ondrop=e=>{e.preventDefault();accept(e.dataTransfer.files[0])};
+document.onpaste=e=>{if(e.clipboardData.files.length)accept(e.clipboardData.files[0])};
+try{
+ net=new WebAssembly.Instance(new WebAssembly.Module(bytes('@@wasm@@'))).exports;
+ v29=bytes('@@v29@@');v28=bytes('@@v28@@');
+ const samples=Array.from($('samples').children);
+ samples.forEach(b=>b.onclick=()=>load(b.firstChild.src,b.firstChild.alt+' örneği'));
+ samples[0].click();
+}catch(e){$('answer').textContent='Model yüklenemedi. Dosyayı WebAssembly destekli bir tarayıcıda aç.'}
+</script></html>

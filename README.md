@@ -1,5 +1,9 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.29 · [Retina V2](START29.md)
+
+Compare automatic zoom, the attention map and uniform pooling. The 468,740-byte model made fewer false person predictions but missed more people than 0.28. [0.29 · TR](Rimeon-0.29.html)
+
 ## 0.28 · [Learned spatial attention](START28.md)
 
 Compare both CPU classifiers and see the focus map. The new model uses 20,000 training photos and fits in 468,188 bytes. [0.28 · TR](Rimeon-0.28.html)
