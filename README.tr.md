@@ -1,4 +1,26 @@
-[0.32 Retina](START32.md) · [Test raporu](RAPOR32.md)
+# Rimeon Vision 0.32
+
+Rimeon, 373.496 baytlık modelle CPU üzerinde çevrimdışı çalışır. Bir ana sınıf seçer ve insan, araba, bisiklet için ayrı varlık kararları verir. Her sınıfın 7×7 odak haritası vardır.
+
+[Kurulum ve eğitim](START32.md) · [Test raporu](RAPOR32.md) · [İngilizce](README.md)
+
+Linux, Python 3.12 ve g++ ile depo klasöründe aşağıdaki komutları çalıştırın.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install numpy opencv-python-headless
+python weights32.py
+sh build32.sh
+python infer32.py --maps walker.png
+python test32.py
+```
+
+`weights32.py` depodaki metin kaydından 32.bin dosyasını çıkarır ve SHA-256 değerini doğrular. [Retina32.html](Retina32.html) dosyasını bilgisayarınızda açarak dört örneği inceleyebilirsiniz.
+
+VOC 2007 tek etiket testinde 876 fotoğrafın 777’si doğru sınıflandırıldı. 0.31’e göre 32 ek doğru karar elde edilirken yanlış insan alarmı 9’dan 16’ya çıktı. Ryzen 7 2700X üzerinde hazır kare başına medyan süre 2,53 ms oldu.
+
+## Önceki sürümler
 
 [0.31 derleme ve kullanım](START31.md) · [VOC 2007 raporu](RAPOR31.md)
 

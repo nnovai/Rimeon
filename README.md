@@ -1,12 +1,45 @@
-![Rimeon — CPU image classification](rimeon.png)
+# Rimeon Vision
 
-## 0.32 · [Run and train](START32.md) · [Benchmark](RAPOR32.md)
+**Offline image classification on a CPU with a 373,496-byte model.** Rimeon 0.32 chooses a primary label and independently reports whether a person, car or bicycle is present. Each class has a 7×7 attention map. The C++17 runtime works without a GPU, PyTorch or a network connection.
 
-Three 7×7 attention maps, 373,496 bytes. 777/876 correct on the legacy VOC test. The release ZIP includes 32.bin.
+[Turkish guide](README.tr.md) · [Training](START32.md) · [Benchmark](RAPOR32.md) · [Results JSON](results32.json) · [MIT license](LICENSE)
+
+## Try 0.32
+
+On Linux with Python 3.12, venv and g++, run the following from a terminal.
+
+```sh
+git clone https://github.com/nnovai/Rimeon-Vision.git
+cd Rimeon-Vision
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install numpy opencv-python-headless
+python weights32.py
+sh build32.sh
+python infer32.py park.png walker.png car.png bike.png
+python test32.py
+```
+
+The weights script reconstructs 32.bin from the tracked text checkpoint and verifies its SHA-256 digest. To inspect the grids, run `python infer32.py --maps walker.png` or open [Retina32.html](Retina32.html) locally. The viewer contains four recorded examples. A peak indicates a region of interest and does not establish that an object is present.
+
+## What changed
+
+| VOC 2007 measure | 0.31 | 0.32 |
+|---|---:|---:|
+| Primary label correct, 876 images | 745 | 777 (88.70%) |
+| False person alarms, 588 negatives | 9 | 16 |
+| Multi-label macro F1, 4,784 images | 73.05% | 77.43% |
+| Median CPU time per prepared frame | 8.34 ms | 2.53 ms |
+
+These project measurements used a single CPU stream on a Ryzen 7 2700X. Timings exclude JPEG decoding and resizing. The 876-image benchmark is a subset of the larger evaluation. Model size refers to the weights and thresholds on disk. Peak process memory was 7,872 KiB.
+
+Rimeon builds on an ImageNet-pretrained ShuffleNet V2 x0.5 backbone. Version 0.32 trained the final convolution, attention layer and classification heads on 15,806 VOC images. The [native implementation](photo32.cpp) has AVX2/FMA and portable paths. Contributions comparing these paths on other CPUs are welcome. Please include compiler flags, CPU model and any prediction differences.
+
+## Earlier versions
 
 ## 0.31 · [Training and inference](START31.md) · [VOC report](RAPOR31.md)
 
-ImageNet-initialized ShuffleNet V2 x0.5, fine-tuned end to end. Single-label and multi-label classification in one 372,896-byte file. Run sh build31.sh and python3 infer31.py walker.png with the packaged 31.bin.
+ImageNet-initialized ShuffleNet V2 x0.5, fine-tuned end to end. Single-label and multi-label classification in one 372,896-byte file. Run sh build31.sh and python3 infer31.py walker.png after running python3 weights31.py.
 
 ## 0.30 · Experimental multi-label retina
 
@@ -52,7 +85,7 @@ Same 171/194 photo decisions correct as 0.23. Memory skipped 110/384 calls witho
 
 **Rimeon** assigns one label to an image on the CPU. Its four classes are background, person, car and bicycle. The repository includes two trained checkpoints, a small demo and raw measurements from 194 held-out web photos.
 
-## Try it locally
+## Try 0.23 locally
 
 Tested on Linux with Python 3.12. No GPU or training data required.
 
