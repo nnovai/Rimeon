@@ -1,3 +1,5 @@
+[0.30 kullanım ve eğitim](START30.md) · [Gerçek veri sonuçları](RAPOR30.md)
+
 ![Rimeon](rimeon.png)
 
 ## 0.29 · [Yapay retina V2](START29.md)

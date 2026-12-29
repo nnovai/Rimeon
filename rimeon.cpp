@@ -53,7 +53,7 @@ void conv(const float *x, float *y, const float *&w) {
   }
   w = bias + O;
 }
-inline const float *features(const Frame &frame, int flip) {
+inline const float *features(const Frame &frame, int flip, float *fine30=nullptr) {
   for (int j = 0; j < 96; j++)
     for (int k = 0; k < 96; k++)
       for (int t = 0; t < 3; t++)
@@ -66,6 +66,7 @@ inline const float *features(const Frame &frame, int flip) {
   conv<24, 32, 32, 1>(b, a, w);
   conv<24, 32, 48, 2>(a, b, w);
   conv<12, 48, 48, 1>(b, a, w);
+  if (fine30) copy_n(a, 144*48, fine30);
   conv<12, 48, 64, 2>(a, b, w);
   conv<6, 64, 64, 1>(b, a, w);
   return w;

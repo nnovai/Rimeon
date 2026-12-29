@@ -1,5 +1,11 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.30 · Experimental multi-label retina
+
+[Build and run](START30.md) · [VOC 2007 results](RAPOR30.md) · [Raw metrics](results30.json)
+
+Frozen 0.29 encoder with independently trained person, car and bicycle heads. Use legacy mode for single-label classification.
+
 ## 0.29 · [Retina V2](START29.md)
 
 Compare automatic zoom, the attention map and uniform pooling. The 468,740-byte model made fewer false person predictions but missed more people than 0.28. [0.29 · TR](Rimeon-0.29.html)
