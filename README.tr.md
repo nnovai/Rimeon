@@ -1,3 +1,5 @@
+[0.32 Retina](START32.md) · [Test raporu](RAPOR32.md)
+
 [0.31 derleme ve kullanım](START31.md) · [VOC 2007 raporu](RAPOR31.md)
 
 [0.30 kullanım ve eğitim](START30.md) · [Gerçek veri sonuçları](RAPOR30.md)

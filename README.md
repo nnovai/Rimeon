@@ -1,5 +1,9 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.32 · [Run and train](START32.md) · [Benchmark](RAPOR32.md)
+
+Three 7×7 attention maps, 373,496 bytes. 777/876 correct on the legacy VOC test. The release ZIP includes 32.bin.
+
 ## 0.31 · [Training and inference](START31.md) · [VOC report](RAPOR31.md)
 
 ImageNet-initialized ShuffleNet V2 x0.5, fine-tuned end to end. Single-label and multi-label classification in one 372,896-byte file. Run sh build31.sh and python3 infer31.py walker.png with the packaged 31.bin.
