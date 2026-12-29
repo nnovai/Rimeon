@@ -53,23 +53,27 @@ void conv(const float *x, float *y, const float *&w) {
   }
   w = bias + O;
 }
+inline const float *features(const Frame &frame, int flip) {
+  for (int j = 0; j < 96; j++)
+    for (int k = 0; k < 96; k++)
+      for (int t = 0; t < 3; t++)
+        a[(96 * j + k) * 3 + t] =
+            frame[(96 * j + (flip ? 95 - k : k)) * 3 + t] / 127.5f - 1;
+  const float *w = model;
+  conv<96, 3, 16, 2>(a, b, w);
+  conv<48, 16, 16, 1>(b, a, w);
+  conv<48, 16, 32, 2>(a, b, w);
+  conv<24, 32, 32, 1>(b, a, w);
+  conv<24, 32, 48, 2>(a, b, w);
+  conv<12, 48, 48, 1>(b, a, w);
+  conv<12, 48, 64, 2>(a, b, w);
+  conv<6, 64, 64, 1>(b, a, w);
+  return w;
+}
 Scores predict(const Frame &frame) {
   Scores z{};
   for (int flip : {0, 1}) {
-    for (int j = 0; j < 96; j++)
-      for (int k = 0; k < 96; k++)
-        for (int t = 0; t < 3; t++)
-          a[(96 * j + k) * 3 + t] =
-              frame[(96 * j + (flip ? 95 - k : k)) * 3 + t] / 127.5f - 1;
-    const float *w = model;
-    conv<96, 3, 16, 2>(a, b, w);
-    conv<48, 16, 16, 1>(b, a, w);
-    conv<48, 16, 32, 2>(a, b, w);
-    conv<24, 32, 32, 1>(b, a, w);
-    conv<24, 32, 48, 2>(a, b, w);
-    conv<12, 48, 48, 1>(b, a, w);
-    conv<12, 48, 64, 2>(a, b, w);
-    conv<6, 64, 64, 1>(b, a, w);
+    const float *w = features(frame, flip);
     for (int u = 0; u < 4; u++) {
       float s = w[1024 + u];
       for (int i = 0; i < 36; i++)

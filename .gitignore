@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 .env
 *.jpg
+
+*.bin
+/build/
+/photo30
+/photo29

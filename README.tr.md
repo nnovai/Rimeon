@@ -1,5 +1,13 @@
 ![Rimeon](rimeon.png)
 
+## 0.27 · [Fotoğraf eğitimi](START27.md)
+
+Küçük CNN artık 3.937 kaynak fotoğrafla eğitildi. Eski ve yeni sürümü çevrimdışı fotoğraf testinde karşılaştırabilirsin. [Rapor](Rimeon-0.27.html)
+
+## 0.26.1 · [Çevrimdışı fotoğraf testi](LAB.md)
+
+Aynı fotoğrafta hızlı ve ayrıntılı modu karşılaştır. Kurulum adımları, ölçülen süreler ve testin sınırları bağlantıda.
+
 ## 0.26
 
 [Kurulum ve testler](START26.md) · [Türkçe rapor](Rimeon-0.26.html)

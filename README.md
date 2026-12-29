@@ -1,5 +1,13 @@
 ![Rimeon — CPU image classification](rimeon.png)
 
+## 0.27 · [Photo training](START27.md)
+
+The updated CNN uses 3,937 source photos. Compare both versions in the offline image lab. [Report in Turkish](Rimeon-0.27.html)
+
+## 0.26.1 · [Offline photo test](LAB.md)
+
+Compare the original fast classifier with a two-model mode on the same photo. See build instructions, measured latency and limitations.
+
 ## 0.26
 
 [Build and tests](START26.md) · [Turkish report](Rimeon-0.26.html)
